@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💗 Surat Valentine · Random Message 💗</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #fff0f3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Brush Script MT', cursive, sans-serif;
+            padding: 16px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* AMPLOP */
+        .envelope-wrapper {
+            position: relative;
+            width: 380px;
+            height: 280px;
+            margin: 30px auto 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 1;
+        }
+
+        .envelope-wrapper:active {
+            transform: scale(0.98);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #ffb3c6;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 20px 25px rgba(255, 150, 150, 0.3);
+            z-index: 2;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: -70px;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 190px solid transparent;
+            border-right: 190px solid transparent;
+            border-bottom: 85px solid #ffc0cb;
+            transform-origin: top;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 15;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg) translateY(-20px);
+            border-bottom-color: #ffd1dc;
+            z-index: 5;
+        }
+
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 85%;
+            background: #ff9eb5;
+            border-radius: 0 0 15px 15px;
+            z-index: 10;
+        }
+
+        .heart-deco {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 45px;
+            color: #fff0f3;
+            z-index: 20;
+            transition: opacity 0.4s;
+        }
+
+        .envelope-wrapper.open .heart-deco {
+            opacity: 0;
+        }
+
+        /* SURAT (diperkecil) */
+        .letter {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 82%;
+            height: 75%;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 12px 10px;
+            box-shadow: 0 8px 20px rgba(255, 150, 150, 0.4);
+            z-index: 30;
+            transition: all 0.7s cubic-bezier(0.33, 1, 0.68, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #ffe4ec;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper.open .letter {
+            bottom: 12px;
+            height: 78%;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            box-shadow: 0 20px 30px rgba(255, 150, 150, 0.5), 0 0 0 4px #ffe4ec;
+            transition-delay: 0.1s;
+            z-index: 100;
+        }
+
+        /* ISI SURAT – kontainer fleksibel untuk teks panjang */
+        .letter-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: #ffffff;
+            border-radius: 6px;
+            z-index: 200;
+            position: relative;
+            overflow: hidden;   /* kalau kelebihan akan tersembunyi, tapi kita atur wrap */
+            padding: 5px;
+        }
+
+        .main-text {
+            font-size: 1.9rem;        /* sedikit lebih kecil agar muat teks panjang */
+            font-weight: bold;
+            font-family: 'Brush Script MT', cursive, 'Segoe UI', sans-serif;
+            color: #ff4d6d;
+            text-shadow: 2px 2px 0 #ffe4ec, 0 0 15px #ffb3c6;
+            line-height: 1.3;
+            letter-spacing: 1px;
+            white-space: normal;       /* bungkus kalimat panjang */
+            word-break: break-word;
+            max-width: 100%;
+            animation: heartbeat 2s infinite ease-in-out;
+            z-index: 300;
+            position: relative;
+            padding: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-text span {
+            display: inline-block;
+            animation: floatWord 2.5s infinite alternate;
+            z-index: 400;
+            position: relative;
+            margin: 0 1px;
+        }
+
+        .rose-inline {
+            display: inline-block;
+            font-size: 2.8rem;
+            margin-left: 5px;
+            filter: drop-shadow(0 3px 8px #ffb3c6);
+            animation: sway 2.5s infinite alternate;
+            z-index: 400;
+            position: relative;
+        }
+
+        /* untuk text random kadang pakai emoji di akhir, biar fleksibel */
+        .random-message {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 5px;
+        }
+
+        /* Animasi */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            5% { transform: scale(1.04); }
+            10% { transform: scale(1.01); }
+            15% { transform: scale(1.06); }
+            20% { transform: scale(0.98); }
+            25% { transform: scale(1.02); }
+            30% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes floatWord {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-4px); }
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-4deg); }
+            100% { transform: rotate(4deg); }
+        }
+
+        /* Hint button */
+        .hint {
+            color: #ff4d6d;
+            background: #ffe4ec;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 20px;
+            border: 3px solid #ffb3c6;
+            box-shadow: 0 4px 0 #ffb3c6;
+            cursor: default;
+            animation: hintPulse 2s infinite;
+            z-index: 50;
+        }
+
+        @keyframes hintPulse {
+            0% { box-shadow: 0 4px 0 #ffb3c6, 0 0 0 0 #ffb3c6; }
+            70% { box-shadow: 0 4px 0 #ffb3c6, 0 0 15px 5px #ff8da1; }
+            100% { box-shadow: 0 4px 0 #ffb3c6, 0 0 0 0 #ffb3c6; }
+        }
+
+        .footer {
+            margin-top: 15px;
+            font-size: 1rem;
+            color: #ff8da1;
+            font-weight: 600;
+            z-index: 40;
+        }
+
+        /* Responsive */
+        @media (max-width: 450px) {
+            .envelope-wrapper {
+                width: 320px;
+                height: 240px;
+            }
+            .envelope-flap {
+                border-left: 160px solid transparent;
+                border-right: 160px solid transparent;
+            }
+            .main-text {
+                font-size: 1.5rem;
+            }
+            .rose-inline {
+                font-size: 2.2rem;
+            }
+            .letter {
+                width: 80%;
+                height: 72%;
+            }
+        }
+        
+         #LOCK {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .lock-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .lock-container h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .lock-container input {
+            padding: 10px;
+            font-size: 18px;
+            width: 200px;
+            text-align: center;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .lock-container input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .lock-container button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .lock-container button:hover {
+            background-color: #45a049;
+        }
+
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="LOCK">
+    <div class="lock-container">
+        <h2>🔒 Masukkan Kode Akses</h2>
+        <input type="password" id="codeInput" maxlength="4" placeholder="****" autofocus>
+        <br>
+        <button onclick="checkCode()">Buka</button>
+        <div id="errorMessage" class="error-message">Kode salah! Coba lagi.</div>
+    </div>
+</div>
+
+    <div class="container">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-body"></div>
+                <div class="heart-deco">💗</div>
+                
+                <!-- SURAT dengan konten dinamis -->
+                <div class="letter" id="letterContainer">
+                    <div class="letter-content" id="letterContent">
+                        <!-- Isi akan diganti javascript -->
+                        <div class="main-text" id="dynamicText">
+                            <span>L</span><span>O</span><span>P</span><span>&nbsp;</span><span>Y</span><span>O</span><span>U</span><span>&nbsp;</span><span>F</span><span>O</span><span>R</span><span>E</span><span>V</span><span>E</span><span>R</span><span class="rose-inline">🌹</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Petunjuk klik -->
+        <div class="hint" id="hintText">💌 Klik amplopnya 💌</div>
+        <div class="footer">💗 14 February · Love You 💗</div>
+    </div>
+
+    <script>
+        const wrapper = document.getElementById('envelopeWrapper');
+        const hint = document.getElementById('hintText');
+        const dynamicDiv = document.getElementById('dynamicText');
+        let isOpen = false;
+
+        // ===== DAFTAR PESAN RANDOM (bisa ditambah / diedit) =====
+        const messages = [
+            { 
+                text: "LOP YOU FOREVER 🌹", 
+                useHtml: false,
+                emojiEnd: false
+            },
+            { 
+                text: "HAPPY VALENTINE YOMI SAYANK 💖", 
+                useHtml: false,
+            },
+            { 
+                text: "HBD YOMIII 🎉🎂", 
+                useHtml: false,
+            },
+            { 
+                text: "They flex their partners, I flex my big sis. Win is a win fr 😌🔥", 
+                useHtml: false,
+            },
+            { 
+                text: "People get chocolates on Valentine’s, I got Yomi as my sister. That’s a legendary drop fr 💎💖", 
+                useHtml: false,
+            },
+            { 
+                // bonus: pake kata2 manis dengan mawar
+                text: "My valentine? My sister forever 🌹💗", 
+                useHtml: false,
+            },
+            { 
+                text: "YOMI BESTIE SEKALIGUS SISTA 🥰🌸", 
+                useHtml: false,
+            }
+        ];
+
+        // Fungsi untuk mengambil pesan acak dan membungkusnya ke dalam span (biar ada efek animasi per huruf)
+        function getRandomMessageHTML() {
+            // pilih random index
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            let rawMessage = messages[randomIndex].text;
+
+            // opsional: pastikan ada emoji di akhir? tapi kita biarkan saja sesuai isi array.
+            // kita akan pisahkan menjadi karakter + spasi, lalu setiap karakter jadi span (agar efek floatWord tetap)
+            // tapi perhatikan kalau ada emoji panjang (bisa rusak). solusi sederhana: jika ada emoji, kita tampilkan apa adanya tanpa dipecah per karakter.
+            // kita deteksi apakah teks mengandung emoji (range tertentu) secara sederhana: jika ada karakter non-latin atau tanda tanya? 
+            // lebih mudah: kita tampilkan saja tanpa dipecah untuk menjaga emoji tetap utuh, atau kita pertahankan rose-inline kalau ada mawar?
+            // biar lebih simple, kita akan gunakan pendekatan: jika pesan mengandung "🌹" atau "💖" atau emoji lain, kita tidak pecah per karakter,
+            // kita tetap bungkus dengan class rose-inline hanya untuk emoji tertentu? terlalu kompleks.
+            // alternatif: tampilkan semua teks dalam satu span saja, tapi hilang efek animasi tiap huruf.
+            // tapi pengguna mungkin suka efek huruf mengambang. saya akan buat kompromi:
+            // Untuk teks pendek kita pecah per karakter, untuk panjang kita jaga sebagai satu kesatuan.
+            // namun karena pesan di atas ada yang panjang, kita bisa deteksi jika panjang < 20 karakter, kita pecah, sisanya utuh.
+            
+            // Supaya konsisten, saya akan buat versi simple: tampilkan teks + tambahan mawar/emoji di luar.
+            // tapi kita sudah melihat bahwa desain awal memiliki mawar di akhir. Tapi mawar itu statis.
+            // Saya akan memodifikasi: setiap pesan random akan dimasukkan ke dalam struktur .random-message
+            // dengan tambahan mawar di belakang (opsional). namun array messages sudah mencakup mawar/emoji.
+            
+            // Cara paling stabil: kita tampilkan sebagai teks biasa tapi dengan font keren, tanpa pecah huruf.
+            // Animasi heartbeat tetap jalan. Untuk mempertahankan animasi floatWord per huruf saya bisa pecah dengan js.
+            // Tapi kalau teks panjang dipecah jadi banyak span, bisa overflow. Tapi masih okelah.
+            
+            // Mari kita lakukan: untuk setiap karakter (termasuk spasi) kita bungkus span, kecuali karakter berupa kombinasi emoji? 
+            // Resiko: emoji bisa terpotong. Saya akan lakukan pendekatan aman: jika ada emoji (range tertentu) tidak dipecah.
+            // Tapi terlalu ribet. Alternatif: tampilkan tanpa pecah, tapi beri class supaya efek float bisa disimulasikan dengan animasi sederhana.
+            // Untuk mempertahankan feel, saya akan tetap mempertahankan efek heartbeat pada container, dan setiap kata tidak usah dipecah.
+            // Itu lebih simple dan tidak merusak emoji. Akan saya lakukan itu.
+            
+            // TAPI karena pengunjung mungkin suka lihat huruf bergerak sendiri, saya coba kombinasi:
+            // untuk pesan yang panjang, kita buat satu span saja; untuk pendek, kita buat per huruf.
+            // mari lakukan deteksi sederhana: jika panjang teks (tanpa spasi) <= 12 karakter, kita pecah; jika tidak, kita jadi satu span.
+            
+            const cleanText = rawMessage.replace(/\s/g, ''); // hapus spasi untuk hitung panjang karakter inti
+            if (cleanText.length <= 15) {
+                // pecah per karakter
+                let chars = rawMessage.split('');
+                let spans = '';
+                for (let ch of chars) {
+                    if (ch === ' ') {
+                        spans += `<span>&nbsp;</span>`;   // spasi
+                    } else {
+                        // cek apakah ini emoji? kira2 dengan regex sederhana
+                        // jika karakter adalah emoji (range), kita beri class rose-inline? tidak, cukup span biasa.
+                        spans += `<span>${ch}</span>`;
+                    }
+                }
+                // tambahkan mawar tetap? tidak, karena teks sudah termasuk mawar asli
+                return `<div class="random-message">${spans}</div>`;
+            } else {
+                // teks panjang, cukup tampilkan sebagai satu kesatuan, dengan bungkus span besar
+                // tapi biar ada mawar statis? kita tambahkan mawar terpisah? tidak, karena teks sudah ada.
+                // kita akan tetap bungkus dalam satu span tanpa pecah, tapi beri efek floating biasa pada teks.
+                return `<div class="random-message" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center;"><span style="animation: floatWord 2.5s infinite alternate; display:inline-block;">${rawMessage}</span></div>`;
+            }
+        }
+
+        // Fungsi untuk update isi surat dengan random message
+        function setRandomMessage() {
+            const htmlContent = getRandomMessageHTML();
+            // Masukkan ke dalam dynamicText, tapi dynamicText punya class main-text. kita tetap pakai container itu.
+            // Agar style tetap terjaga, kita ganti innerHTML dynamicText.
+            // Namun dynamicText sudah memiliki style main-text. Kita akan timpa isinya.
+            // Perhatikan .main-text punya display flex, jadi aman.
+            dynamicDiv.innerHTML = htmlContent;
+        }
+
+        // Panggil pertama kali agar muncul random saat load (tapi amplop masih tertutup, surat belum kelihatan)
+        // Tapi surat belum kelihatan, jadi gapapa. Kita set agar saat pertama buka sudah random.
+        // Tapi saat load, surat tersembunyi, jadi kita set isi random sekarang.
+        setRandomMessage();
+
+        // Event klik amplop
+        wrapper.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            if (isOpen) {
+                // tutup amplop
+                wrapper.classList.remove('open');
+                hint.innerText = '💌 Klik amplopnya 💌';
+                isOpen = false;
+            } else {
+                // BUKA amplop, ganti pesan RANDOM setiap kali buka
+                setRandomMessage();   // <-- RANDOM SETIAP BUKA
+                wrapper.classList.add('open');
+                hint.innerText = '💗 Surat buat YOMI 💗';
+                isOpen = true;
+            }
+        });
+        
+        function checkCode() {
+    const correctCode = "6190";
+    const inputCode = document.getElementById('codeInput').value;
+    const errorMessage = document.getElementById('errorMessage');
+    
+    if (inputCode === correctCode) {
+        // Jika kode benar, sembunyikan LOCK
+        document.getElementById('LOCK').style.display = 'none';
+    } else {
+        // Jika kode salah, tampilkan pesan error
+        errorMessage.style.display = 'block';
+        document.getElementById('codeInput').value = ''; // Kosongkan input
+        document.getElementById('codeInput').focus(); // Fokus kembali ke input
+    }
+}
+
+// Tambahkan event listener untuk tombol Enter
+document.getElementById('codeInput').addEventListener('keypress', function(event) {
+    if (event.key === 'Enter') {
+        checkCode();
+    }
+});
+
+// Optional: Sembunyikan pesan error saat user mulai mengetik
+document.getElementById('codeInput').addEventListener('input', function() {
+    document.getElementById('errorMessage').style.display = 'none';
+});
+
+// Untuk memastikan LOCK tetap menutupi saat halaman dimuat
+window.onload = function() {
+    document.getElementById('LOCK').st
